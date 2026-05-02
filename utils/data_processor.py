@@ -25,10 +25,13 @@ def load_data():
     返回: DataFrame格式的成绩数据
     """
     if os.path.exists(DATA_PATH):
-        df = pd.read_csv(DATA_PATH, encoding='utf-8')
+        df = pd.read_csv(DATA_PATH, encoding='utf-8', dtype={'学号': str})
         # 确保分数列为数值类型
         if '分数' in df.columns:
             df['分数'] = pd.to_numeric(df['分数'], errors='coerce')
+        # 确保学号列始终为字符串类型
+        if '学号' in df.columns:
+            df['学号'] = df['学号'].astype(str).str.strip()
         return df
     else:
         # 创建空的DataFrame
@@ -410,6 +413,10 @@ def get_student_scores_trend(student_id, student_name):
     if df.empty:
         return pd.DataFrame()
     
+    # 确保学号列为字符串类型
+    if '学号' in df.columns:
+        df['学号'] = df['学号'].astype(str).str.strip()
+    
     # 按学号或姓名筛选
     if student_id and student_id.strip():
         df = df[df['学号'] == student_id.strip()]
@@ -444,6 +451,10 @@ def get_student_latest_scores(student_id, student_name, exam_type=None):
     
     if df.empty:
         return None, None
+    
+    # 确保学号列为字符串类型
+    if '学号' in df.columns:
+        df['学号'] = df['学号'].astype(str).str.strip()
     
     # 按学号或姓名筛选
     if student_id and student_id.strip():

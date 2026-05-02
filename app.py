@@ -786,17 +786,28 @@ def show_visualization_page():
         
         trend_df = data_processor.get_student_scores_trend(student_id_trend, student_name_trend)
         
-        if not trend_df.empty:
-            trend_fig = visualizer.create_score_trend_chart(trend_df)
-            st.plotly_chart(trend_fig, use_container_width=True)
-            
-            # 显示数据表格
-            st.markdown("#### 📋 成绩详情")
-            display_df = trend_df[['考试标识', '科目', '分数', '考试类型', '考试日期']].copy()
-            display_df['考试日期'] = pd.to_datetime(display_df['考试日期']).dt.strftime('%Y-%m-%d')
-            st.dataframe(display_df, use_container_width=True)
+        if trend_df.empty:
+            st.info("该学生没有成绩记录")
         else:
-            st.info("该学生没有多次考试记录，无法显示趋势图")
+            # 检查是否有多次考试
+            exam_count = trend_df['考试标识'].nunique()
+            
+            if exam_count < 2:
+                st.info(f"该学生只有 {exam_count} 次考试记录，需要至少2次考试才能显示趋势图")
+                # 仍然显示该学生的成绩数据
+                st.markdown("#### 📋 成绩详情")
+                display_df = trend_df[['考试标识', '科目', '分数', '考试类型', '考试日期']].copy()
+                display_df['考试日期'] = pd.to_datetime(display_df['考试日期']).dt.strftime('%Y-%m-%d')
+                st.dataframe(display_df, use_container_width=True)
+            else:
+                trend_fig = visualizer.create_score_trend_chart(trend_df)
+                st.plotly_chart(trend_fig, use_container_width=True)
+                
+                # 显示数据表格
+                st.markdown("#### 📋 成绩详情")
+                display_df = trend_df[['考试标识', '科目', '分数', '考试类型', '考试日期']].copy()
+                display_df['考试日期'] = pd.to_datetime(display_df['考试日期']).dt.strftime('%Y-%m-%d')
+                st.dataframe(display_df, use_container_width=True)
 
 
 if __name__ == "__main__":
